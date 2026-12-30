@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>আড্ডাবাজি — বন্ধুদের ফানি গেম</title>
+<meta property="og:title" content="আড্ডাবাজি — বন্ধুদের ফানি গেম">
+<meta property="og:description" content="বন্ধুকে ফানি খেতাব ও সার্টিফিকেট দাও, না বলাও আর আদালতে রায় শোনাও!">
+<meta name="theme-color" content="#c8185f">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@600;800&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6f3ef;--panel:#fff;--ink:#123c3a;--pink:#c8185f;--sun:#ffc43d;--line:#123c3a}
+@media (prefers-color-scheme:dark){:root{--bg:#0d2b2a;--panel:#143b39;--ink:#effaf6;--line:#ffc43d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Hind Siliguri',sans-serif}
+main{max-width:520px;margin:auto;padding:14px 14px 40px}
+h1,h2,h3,button{font-family:'Baloo Da 2','Hind Siliguri',sans-serif}
+header{background:var(--pink);color:#fff;text-align:center;border:4px solid var(--sun);border-radius:26px 26px 12px 12px;padding:12px}
+h1{margin:0;font-size:2.3rem;line-height:1.2}
+header p{margin:2px 0 0;font-size:.95rem}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+button{font-size:.98rem;font-weight:800;border:2px solid var(--line);border-radius:12px;padding:9px 6px;background:var(--panel);color:var(--ink);cursor:pointer;touch-action:manipulation}
+nav button[aria-pressed=true],.go{background:var(--sun);color:#123c3a;border-color:#123c3a;box-shadow:0 3px 0 #123c3a}
+.danger{background:#c8185f;color:#fff;border-color:#123c3a}
+section{background:var(--panel);border-radius:16px;padding:16px;border:2px solid var(--line)}
+h2{margin:0 0 8px;font-size:1.3rem}
+h3{margin:14px 0 6px;font-size:1.08rem}
+label{display:block;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;font:inherit;padding:9px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:600;cursor:pointer}
+.chk input{width:auto;transform:scale(1.2)}
+.go{width:100%;margin-top:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.stat{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.stat b{display:block;font-size:1.4rem;color:var(--pink)}
+.stat span{font-size:.8rem}
+#result{margin-top:14px;text-align:center}
+canvas{width:100%;height:auto;border-radius:14px;border:2px solid var(--line)}
+#arena{position:relative;height:240px;margin-top:10px;overflow:hidden;border-radius:12px;background:var(--bg);border:2px dashed var(--line)}
+#arena button{position:absolute;top:92px;width:106px;transition:left .12s,top .12s,transform .12s}
+#yes{left:calc(50% - 116px)}
+#no{left:calc(50% + 10px)}
+#q{font:800 1.3rem/1.4 'Baloo Da 2',sans-serif;text-align:center;margin:10px 0 0}
+#msg{margin:8px 0 0;font-weight:600}
+.ad-box{margin-top:16px;min-height:76px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:14px;background:var(--panel);font-size:.88rem;opacity:.9;padding:8px;text-align:center}
+.admin-link{display:block;text-align:center;margin-top:14px;font-size:.82rem;opacity:.7;background:none;border:none;width:100%;padding:4px;text-decoration:underline}
+.log{max-height:180px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);font-size:.85rem}
+.log div{padding:4px 0;border-bottom:1px dashed var(--line)}
+.log div:last-child{border-bottom:none}
+.pill{display:inline-block;background:var(--sun);color:#123c3a;padding:1px 7px;border-radius:99px;font-size:.75rem;font-weight:800;margin-right:4px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>আড্ডাবাজি</h1>
+  <p>বন্ধুকে হাসাও, খেতাব দাও, গ্রুপে পাঠাও</p>
+</header>
+
+<nav>
+  <button data-v="cert">সার্টিফিকেট</button>
+  <button data-v="na">না বলো তো!</button>
+  <button data-v="court">আদালত</button>
+</nav>
+
+<section id="cert">
+  <h2>বন্ধুকে ফানি খেতাব দাও</h2>
+  <label for="cn">বন্ধুর নাম</label>
+  <input id="cn" maxlength="24" placeholder="যেমন: রাকিব">
+
+  <label for="aw">খেতাব বেছে নাও</label>
+  <select id="aw"></select>
+
+  <label class="chk"><input type="checkbox" id="cc_on"> নিজের ইচ্ছেমতো খেতাব লিখব</label>
+  <div id="cc_box" hidden>
+    <input id="cc_title" maxlength="36" placeholder="নিজের খেতাব (যেমন: ওয়াইফাই চোর)">
+    <input id="cc_note" maxlength="90" style="margin-top:6px" placeholder="কেন পেল? (যেমন: হটস্পট অন করে ফোন লুকায়)">
+  </div>
+
+  <button class="go" id="mk">সার্টিফিকেট বানাও</button>
+</section>
+
+<section id="na">
+  <h2>পারলে “না” বলো</h2>
+  <label for="qs">প্রশ্ন বেছে নাও</label>
+  <select id="qs"></select>
+  <p id="q"></p>
+  <div id="arena">
+    <button class="go" id="yes">হ্যাঁ</button>
+    <button id="no">না</button>
+  </div>
+  <p id="tries" aria-live="polite"></p>
+</section>
+
+<section id="court">
+  <h2>বন্ধুত্বের আদালত</h2>
+  <label for="an">আসামির নাম</label>
+  <input id="an" maxlength="24" placeholder="যেমন: তানভীর">
+
+  <label for="cr">অভিযোগ</label>
+  <select id="cr"></select>
+
+  <label class="chk"><input type="checkbox" id="cv_on"> নিজের ইচ্ছেমতো শাস্তি/রায় লিখব</label>
+  <div id="cv_box" hidden>
+    <input id="cv_text" maxlength="80" placeholder="নিজের রায় (যেমন: কাল সকালে রুটি-ভাজি খাওয়াবে)">
+  </div>
+
+  <button class="go" id="jg">রায় শোনাও</button>
+</section>
+
+<section id="admin" hidden>
+  <h2>🔒 অ্যাডমিন প্যানেল</h2>
+  <div id="admin-login">
+    <p style="margin:0 0 8px;font-size:.9rem">ডিফল্ট PIN: <b>1234</b> (লগইনের পর বদলাতে পারবে)</p>
+    <input id="pin-in" type="password" inputmode="numeric" placeholder="PIN লিখো">
+    <button class="go" id="pin-btn">প্রবেশ করো</button>
+    <p id="pin-err" style="color:#c8185f;font-weight:700;margin:6px 0 0"></p>
+  </div>
+
+  <div id="admin-panel" hidden>
+    <div class="row3">
+      <div class="stat"><b id="st-total">0</b><span>মোট খেলা</span></div>
+      <div class="stat"><b id="st-cert">0</b><span>সার্টিফিকেট</span></div>
+      <div class="stat"><b id="st-court">0</b><span>আদালত</span></div>
+    </div>
+    <div class="row3">
+      <div class="stat"><b id="st-na">0</b><span>হ্যাঁ বলেছে</span></div>
+      <div class="stat"><b id="st-save">0</b><span>সেভ</span></div>
+      <div class="stat"><b id="st-share">0</b><span>শেয়ার</span></div>
+    </div>
+
+    <h3>সাম্প্রতিক অ্যাক্টিভিটি</h3>
+    <div class="log" id="act-log"></div>
+
+    <h3>নতুন খেতাব যোগ করো</h3>
+    <input id="new-aw-t" placeholder="খেতাবের নাম (যেমন: ঘুমের রাজা)">
+    <input id="new-aw-n" style="margin-top:6px" placeholder="কেন পেল (ছোট বিবরণ)">
+    <button class="go" id="add-aw">খেতাব যোগ করো</button>
+
+    <h3>নতুন অভিযোগ / প্রশ্ন যোগ করো</h3>
+    <input id="new-cr" placeholder="নতুন অভিযোগ (আদালত)">
+    <button class="go" id="add-cr">অভিযোগ যোগ করো</button>
+    <input id="new-q" style="margin-top:10px" placeholder="নতুন প্রশ্ন (না বলো তো!)">
+    <button class="go" id="add-q">প্রশ্ন যোগ করো</button>
+
+    <h3>সেটিংস ও অ্যাড</h3>
+    <input id="ad-text" placeholder="অ্যাড বক্সের লেখা বা ছোট কোড">
+    <div class="row">
+      <button id="save-ad">অ্যাড আপডেট</button>
+      <button id="chg-pin">PIN বদলাও</button>
+    </div>
+    <div class="row">
+      <button class="go" id="back-game" style="margin-top:0">গেমে ফিরি</button>
+      <button class="danger" id="reset-stats">ডেটা ক্লিয়ার</button>
+    </div>
+  </div>
+</section>
+
+<div id="result" hidden>
+  <canvas id="c" width="1080" height="1080" role="img"></canvas>
+  <div class="row">
+    <button class="go" id="save">ছবি সেভ করো</button>
+    <button id="share">লিংক শেয়ার করো</button>
+  </div>
+  <p id="msg"></p>
+</div>
+
+<div class="ad-box" id="ad-slot">
+  <span id="ad-content">বিজ্ঞাপনের জায়গা (অ্যাপ্রুভাল পাওয়ার পর অ্যাড কোড বসাও)</span>
+</div>
+
+<button class="admin-link" id="open-admin">অ্যাডমিন প্যানেল</button>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const STORE_KEY='addabaji_data_v1';
+
+const defaultData={
+  pin:'1234',
+  adText:'বিজ্ঞাপনের জায়গা (অ্যাপ্রুভাল পাওয়ার পর অ্যাড কোড বসাও)',
+  stats:{total:0,cert:0,court:0,na:0,save:0,share:0},
+  logs:[],
+  awards:[
+    ["লেট লতিফ সম্মাননা","“৫ মিনিটে আসছি” বলে এক ঘণ্টা পার করার অসামান্য প্রতিভার জন্য"],
+    ["সিন করে গায়েব পুরস্কার","মেসেজ দেখে তিন দিন পরে “হুম” লেখার জন্য"],
+    ["ট্রিট ফাঁকিবাজ পদক","বিল আসার ঠিক আগে ওয়াশরুমে উধাও হওয়ার বিরল দক্ষতার জন্য"],
+    ["ঘুমকুমার খেতাব","ঘুমকে জীবনের প্রধান লক্ষ্য বানানোর জন্য"],
+    ["গ্রুপের প্রাণ পুরস্কার","যাকে ছাড়া আড্ডা একদম জমে না"],
+    ["হটস্পট চোর ডিগ্রি","“ডেটা শেষ” বলে সারাদিন অন্যের ওয়াইফাই খাওয়ার জন্য"],
+    ["রিপ্লাই-ডিলে চ্যাম্পিয়ন","আজকের মেসেজের উত্তর পরের মাসে দেওয়ার জন্য"],
+    ["প্ল্যান-ক্যান্সেল ওস্তাদ","সব প্ল্যান বানিয়ে শেষে “আম্মু ডাকছে” বলার জন্য"],
+    ["মিম-মাস্টার উপাধি","কথার বদলে শুধু ফানি স্টিকার পাঠানোর জন্য"],
+    ["চায়ের বিল জিরো ক্লাব","চা খাওয়ার সময় পকেটে হাত না দেওয়ার জন্য"]
+  ],
+  crimes:[
+    "ফোন ধরে না","ট্রিট দেয় না","আড্ডায় দেরি করে আসে","প্ল্যান করে বাতিল করে",
+    "নতুন বন্ধু পেয়ে ভুলে গেছে","হটস্পট দিয়ে অফ করে দেয়","শুধু সিন দিয়ে রাখে"
+  ],
+  verdicts:[
+    "সবাইকে ফুচকা খাওয়াতে হবে","গ্রুপে তিন দিন সবার আগে “শুভ সকাল” লিখতে হবে",
+    "পরের আড্ডার চা-বিল একাই দিতে হবে","গ্রুপে নিজের গলায় একটা গান পাঠাতে হবে",
+    "এক সপ্তাহ সব ফোন প্রথম রিংয়েই ধরতে হবে","সবাইকে একটা করে ফানি স্টিকার দিতে হবে",
+    "পরের ট্রিটে ডাবল অর্ডার দিতে হবে"
+  ],
+  questions:[
+    "তুই আমাকে ট্রিট দিবি?","আমি তোর সেরা বন্ধু, তাই না?","আজকের চা-বিল তুই দিবি?",
+    "মানছিস, আমি তোর চেয়ে স্মার্ট?","ঈদে সালামি দিবি তো?","আমার কোনো দোষ নেই, ঠিক?"
+  ]
+};
+
+function loadData(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(!raw)return structuredClone(defaultData);
+    const parsed=JSON.parse(raw);
+    return {
+      ...structuredClone(defaultData),
+      ...parsed,
+      stats:{...defaultData.stats,...(parsed.stats||{})}
+    };
+  }catch(e){return structuredClone(defaultData)}
+}
+let DB=loadData();
+function saveDB(){try{localStorage.setItem(STORE_KEY,JSON.stringify(DB))}catch(e){}}
+
+function track(type,detail){
+  DB.stats.total++;
+  if(DB.stats[type]!==undefined)DB.stats[type]++;
+  DB.logs.unshift({t:new Date().toLocaleTimeString('bn-BD'),type,detail});
+  DB.logs=DB.logs.slice(0,40);
+  saveDB();
+  renderAdmin();
+}
+
+function renderLists(){
+  $('aw').innerHTML='';DB.awards.forEach((a,i)=>$('aw').add(new Option(a[0],i)));
+  $('cr').innerHTML='';DB.crimes.forEach((c,i)=>$('cr').add(new Option(c,i)));
+  $('qs').innerHTML='';DB.questions.forEach((q,i)=>$('qs').add(new Option(q,i)));
+  $('ad-content').textContent=DB.adText||defaultData.adText;
+  $('ad-text').value=DB.adText||'';
+  resetNa();
+}
+
+function renderAdmin(){
+  $('st-total').textContent=DB.stats.total;
+  $('st-cert').textContent=DB.stats.cert;
+  $('st-court').textContent=DB.stats.court;
+  $('st-na').textContent=DB.stats.na;
+  $('st-save').textContent=DB.stats.save;
+  $('st-share').textContent=DB.stats.share;
+  const logEl=$('act-log');
+  if(!DB.logs.length){logEl.innerHTML='<div>এখনো কোনো খেলা হয়নি।</div>';return}
+  logEl.innerHTML=DB.logs.map(l=>`<div><span class="pill">${l.type}</span>${l.detail} <small style="opacity:.7">(${l.t})</small></div>`).join('');
+}
+
+$('cc_on').onchange=()=>$('cc_box').hidden=!$('cc_on').checked;
+$('cv_on').onchange=()=>$('cv_box').hidden=!$('cv_on').checked;
+
+function wrapText(ctx,text,x,y,maxW,lineH,size,weight,color){
+  ctx.font=`${weight} ${size}px 'Baloo Da 2','Hind Siliguri',sans-serif`;
+  ctx.fillStyle=color;
+  const words=text.split(/\s+/);
+  let line='',curY=y;
+  for(const w of words){
+    const test=line?line+' '+w:w;
+    if(ctx.measureText(test).width>maxW&&line){
+      ctx.fillText(line,x,curY,maxW+60);
+      curY+=lineH;line=w;
+    }else line=test;
+  }
+  ctx.fillText(line,x,curY,maxW+60);
+  return curY+lineH;
+}
+
+async function card(head,name,body,foot){
+  try{await document.fonts.ready}catch(e){}
+  const c=$('c'),x=c.getContext('2d');
+  x.fillStyle='#c8185f';x.fillRect(0,0,1080,1080);
+  x.fillStyle='#ffc43d';x.fillRect(34,34,1012,1012);
+  x.fillStyle='#fffaf0';x.fillRect(62,62,956,956);
+  x.fillStyle='#123c3a';
+  for(let i=104;i<=976;i+=80)for(const y of [96,984]){x.beginPath();x.arc(i,y,10,0,7);x.fill()}
+  x.textAlign='center';
+  let y=wrapText(x,head,540,210,840,86,60,800,'#c8185f');
+  y=wrapText(x,name,540,y+40,840,122,104,800,'#123c3a');
+  wrapText(x,body,540,y+24,840,68,46,600,'#123c3a');
+  wrapText(x,foot,540,930,860,50,34,600,'#c8185f');
+  $('result').hidden=false;
+  $('msg').textContent='স্ক্রিনশট নাও বা “ছবি সেভ করো” চাপো।';
+  $('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+function needName(id){
+  const v=$(id).value.trim();
+  if(!v){$(id).placeholder='আগে নামটা লেখো!';$(id).focus()}
+  return v;
+}
+
+$('mk').onclick=()=>{
+  const n=needName('cn');if(!n)return;
+  if($('cc_on').checked){
+    const title=$('cc_title').value.trim()||'কাস্টম সুপারস্টার খেতাব';
+    const note=$('cc_note').value.trim()||'বন্ধুর নিজস্ব মনগড়া কারণে প্রদত্ত';
+    card(title,n,note,'আড্ডাবাজি • কাস্টম খেতাব');
+    track('cert',`${n} → ${title} (কাস্টম)`);
+  }else{
+    const a=DB.awards[$('aw').value]||DB.awards[0];
+    card(a[0],n,a[1],'আড্ডাবাজি কর্তৃক প্রদত্ত');
+    track('cert',`${n} → ${a[0]}`);
+  }
+};
+
+$('jg').onclick=()=>{
+  const n=needName('an');if(!n)return;
+  const crime=DB.crimes[$('cr').value]||DB.crimes[0];
+  const isCustom=$('cv_on').checked;
+  const verdict=isCustom
+    ?($('cv_text').value.trim()||'নিজের পছন্দমতো ট্রিট দিতে হবে')
+    :DB.verdicts[Math.random()*DB.verdicts.length|0];
+  card('আদালতের রায়',n,`অভিযোগ: ${crime}। শাস্তি: ${verdict}।`,'আড্ডাবাজি আদালত • আপিল চলবে না');
+  track('court',`${n} (${crime})`);
+};
+
+let tries=0;
+function resetNa(){
+  tries=0;
+  $('q').textContent=DB.questions[$('qs').value]||DB.questions[0];
+  $('tries').textContent='';
+  $('yes').style.cssText='';
+  $('no').style.cssText='';
+}
+function dodge(e){
+  e.preventDefault();tries++;
+  const a=$('arena'),n=$('no');
+  const maxX=Math.max(10,a.clientWidth-116);
+  const maxY=Math.max(10,a.clientHeight-60);
+  n.style.left=(Math.random()*maxX)+'px';
+  n.style.top=(Math.random()*maxY)+'px';
+  n.style.transform=`scale(${Math.max(.55,1-tries*.05)})`;
+  $('yes').style.transform=`scale(${Math.min(1.5,1+tries*.06)})`;
+  $('tries').textContent=`“না” পালিয়েছে ${tries.toLocaleString('bn-BD')} বার`;
+}
+$('no').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')dodge(e)});
+$('no').addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')dodge(e)});
+$('no').addEventListener('click',dodge);
+$('yes').onclick=()=>{
+  const q=DB.questions[$('qs').value]||DB.questions[0];
+  card('রাজি হয়ে গেছে!','হ্যাঁ',q,`“না” ধরার চেষ্টা: ${tries.toLocaleString('bn-BD')} বার`);
+  track('na',`হ্যাঁ বলেছে (${tries} বার চেষ্টায়)`);
+};
+$('qs').onchange=()=>{resetNa();$('result').hidden=true};
+
+$('save').onclick=()=>{
+  try{
+    const a=document.createElement('a');
+    a.href=$('c').toDataURL('image/png');
+    a.download='addabaji.png';
+    a.click();
+    track('save','ছবি সেভ করেছে');
+    $('msg').textContent='ছবি ডাউনলোড হয়েছে—এবার গ্রুপে পাঠাও!';
+  }catch(e){
+    $('msg').textContent='সেভ হয়নি, স্ক্রিনশট নিয়ে পাঠাও।';
+  }
+};
+
+$('share').onclick=async()=>{
+  const url=location.href;
+  try{
+    if(navigator.share){
+      await navigator.share({title:'আড্ডাবাজি',text:'এই মজার গেমটা খেলে দেখো!',url});
+      track('share','লিংক শেয়ার করেছে');
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    track('share','লিংক কপি করেছে');
+    $('msg').textContent='লিংক কপি হয়েছে—চ্যাটে পেস্ট করে দাও!';
+  }catch(e){
+    $('msg').textContent='লিংক কপি হয়নি, ব্রাউজার থেকে কপি করো।';
+  }
+};
+
+function show(v){
+  if(!['cert','na','court','admin'].includes(v))v='cert';
+  for(const s of document.querySelectorAll('section'))s.hidden=s.id!==v;
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.v===v);
+  $('result').hidden=true;
+  if(v==='admin')renderAdmin();
+  else resetNa();
+}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>{location.hash=b.dataset.v};
+$('open-admin').onclick=()=>{location.hash='admin'};
+$('back-game').onclick=()=>{location.hash='cert'};
+
+$('pin-btn').onclick=()=>{
+  if($('pin-in').value.trim()===DB.pin){
+    $('admin-login').hidden=true;
+    $('admin-panel').hidden=false;
+    $('pin-err').textContent='';
+    renderAdmin();
+  }else{
+    $('pin-err').textContent='ভুল PIN! ডিফল্ট PIN হলো 1234';
+  }
+};
+
+$('add-aw').onclick=()=>{
+  const t=$('new-aw-t').value.trim();
+  const n=$('new-aw-n').value.trim()||'আড্ডাবাজির বিশেষ খেতাব';
+  if(!t)return;
+  DB.awards.push([t,n]);saveDB();renderLists();
+  $('new-aw-t').value='';$('new-aw-n').value='';
+  alert('নতুন খেতাব যোগ হয়েছে!');
+};
+$('add-cr').onclick=()=>{
+  const c=$('new-cr').value.trim();if(!c)return;
+  DB.crimes.push(c);saveDB();renderLists();$('new-cr').value='';
+  alert('নতুন অভিযোগ যোগ হয়েছে!');
+};
+$('add-q').onclick=()=>{
+  const q=$('new-q').value.trim();if(!q)return;
+  DB.questions.push(q);saveDB();renderLists();$('new-q').value='';
+  alert('নতুন প্রশ্ন যোগ হয়েছে!');
+};
+$('save-ad').onclick=()=>{
+  DB.adText=$('ad-text').value.trim()||defaultData.adText;
+  saveDB();renderLists();alert('অ্যাড বক্স আপডেট হয়েছে!');
+};
+$('chg-pin').onclick=()=>{
+  const p=prompt('নতুন ৪ সংখ্যার PIN দাও:',DB.pin);
+  if(p&&p.trim().length>=4){DB.pin=p.trim();saveDB();alert('PIN বদলানো হয়েছে!')}
+};
+$('reset-stats').onclick=()=>{
+  if(confirm('সব পরিসংখ্যান ও লগ মুছে ফেলবে?')){
+    DB.stats={total:0,cert:0,court:0,na:0,save:0,share:0};
+    DB.logs=[];saveDB();renderAdmin();
+  }
+};
+
+addEventListener('hashchange',()=>show(location.hash.slice(1).split('-')[0]));
+renderLists();
+show(location.hash.slice(1).split('-')[0]);
+</script>
+</body>
+</html>
